@@ -17,3 +17,32 @@
 .guest-active .machine-box.active iframe,.guest-active .machine-box.active canvas{display:block;width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;border:0!important;border-radius:0!important}
 .guest-active .live-chip{font-size:9px}
 @media(max-width:560px){.guest-active .machine-panel>.panel-head{height:48px;padding:0 10px}.view-button{padding:7px 9px;font-size:10px}}
+
+/* CachyOS / KDE Plasma inspired visual refresh */
+:root{--bg:#11111b;--panel:#1b1b29;--panel2:#161622;--line:#303044;--muted:#a0a0b8;--text:#eff0fa;--lime:#9b8cff;--cyan:#70bfff}
+body{background:radial-gradient(ellipse at 72% -15%,rgba(112,91,210,.24) 0,transparent 42%),radial-gradient(ellipse at 8% 90%,rgba(44,103,170,.12) 0,transparent 38%),#11111b;color:var(--text)}
+.rail{background:rgba(17,17,27,.96);border-color:#303044}
+.brand-mark{background:linear-gradient(145deg,#b7a7ff,#6d8cff);color:#171526;box-shadow:0 5px 22px #8875ff35}
+.nav{color:#b7b7ce;border-radius:9px;transition:background .16s ease,color .16s ease}
+.nav:hover{background:#25253a;color:#f3f2ff}
+.nav.active{background:linear-gradient(100deg,#30294b,#25253a);color:#c5b9ff;box-shadow:inset 2px 0 #a18cff}
+.panel{background:linear-gradient(145deg,rgba(32,32,49,.98),rgba(23,23,36,.98));border-color:#37374d;box-shadow:0 14px 42px #0003}
+.setup select,.setup input:not([type=range]){background:#171725;border-color:#3a3a53;color:#f0efff}
+.start-button{background:linear-gradient(110deg,#b4a4ff,#7b8dff);color:#171526;box-shadow:0 7px 24px #8875ff35}
+.start-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.stop-button{background:#292438;border-color:#51456d;color:#d2c6ff}
+.tag{background:#29243c;border-color:#4a4168;color:#c4b6ff}
+.pulse,.online-dot{background:#a18cff;box-shadow:0 0 12px #a18cff99}
+.resource-icon{background:#29253e;color:#bcaeff}
+.machine-frame{background:#101019;border-color:#3b3b52}
+.empty-symbol{color:#b6a7ff}
+.notice-row{background:#1b1b2a;border-color:#37374d}
+.notice-icon{border-color:#7161a7;color:#b8aaff}
+#toast{background:#302a47;border:1px solid #65558e;color:#f3efff}
+/* Fullscreen guest chrome stays compact, translucent and desktop-like. */
+.guest-active .machine-panel{background:#101019}
+.guest-active .machine-panel>.panel-head{background:linear-gradient(180deg,rgba(18,18,29,.96),rgba(18,18,29,.74));border-bottom-color:#a18cff33}
+.guest-active .view-button{background:rgba(35,34,54,.9);border-color:#514b70;color:#e5e0ff;backdrop-filter:blur(16px)}
+.guest-active .view-button:hover{border-color:#b4a4ff;color:#cfc4ff}
+.guest-active .stop-view{color:#ffb5c4;border-color:#714b62}
+@media(prefers-reduced-motion:no-preference){.panel,.nav,.start-button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}}
