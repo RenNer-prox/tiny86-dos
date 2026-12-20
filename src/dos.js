@@ -6,8 +6,8 @@ export class TinyDOS {
  saveFiles(){try{this.storage?.setItem("tiny86-files",JSON.stringify(this.files));}catch{this.output("\nDisk write unavailable in this browser.\n");}}
  print(s=""){this.output(String(s));}
  boot(){this.memory=new Memory();this.cpu=new CPU8086(this.memory);this.cpu.onText=t=>this.print(t);this.cpu.s.CS=0;this.cpu.s.DS=0;this.cpu.s.SS=0;this.cpu.r[4]=0xFFFE;
-  // COM-style boot program: MOV DX,0109h; MOV AH,09h; INT 21h; INT 20h; message...
-  const program=[0xBA,0x09,0x01,0xB4,0x09,0xCD,0x21,0xCD,0x20,...encoder.encode("Tiny86 DOS booted. Type HELP for commands.\r\n$")];
+  // COM-style boot program: MOV DX,0108h; MOV AH,09h; INT 21h; INT 20h; message...
+  const program=[0xBA,0x08,0x01,0xB4,0x09,0xCD,0x21,0xCD,0x20,...encoder.encode("Tiny86 DOS booted. Type HELP for commands.\r\n$")];
   this.memory.load(0x100,program);this.cpu.r[0]=0;this.cpu.run();this.used=program.length;this.prompt();}
  prompt(){this.print("\nC:\\> ");}
  command(line){const [raw,...rest]=line.trim().split(/\s+/),cmd=(raw||"").toUpperCase(),arg=rest.join(" ");if(!cmd){this.prompt();return;}
