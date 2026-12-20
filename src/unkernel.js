@@ -3,7 +3,7 @@ const distro = $("distro"), memory = $("memory"), memoryValue = $("memory-value"
 const startButton = $("start"), stopButton = $("stop"), machineBox = $("machine-box");
 const emptyState = $("empty-state"), statusText = $("status-text"), statusDot = $("status-dot");
 const chip = $("machine-chip"), caption = $("machine-caption"), toast = $("toast");
-const machinePanel = document.querySelector(".machine-panel"), exitGuest = $("exit-guest"), stopGuest = $("stop-guest");
+const machinePanel = document.querySelector(".machine-panel"), exitGuest = $("exit-guest"), stopGuest = $("stop-guest"), fullscreenButton = $("enter-fullscreen");
 let vm = null, starting = false, toastTimer;
 const encoder = new TextEncoder();
 function notify(message) {
@@ -23,16 +23,35 @@ memory.addEventListener("input", () => memoryValue.textContent = Number(memory.v
 function compatible() {
   return typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function";
 }
+async function enterFullscreen() {
+  const target = document.documentElement;
+  try {
+    if (document.fullscreenElement) return true;
+    if (target.requestFullscreen) {
+      await target.requestFullscreen({ navigationUI: "hide" });
+      return true;
+    }
+    if (target.webkitRequestFullscreen) {
+      target.webkitRequestFullscreen();
+      return true;
+    }
+  } catch (error) {
+    notify("Browser blocked fullscreen. The Linux workspace will stay expanded in the page.");
+  }
+  return false;
+}
 function showGuest() {
   document.body.classList.add("guest-active");
   exitGuest.hidden = false;
   stopGuest.hidden = false;
-  machinePanel?.requestFullscreen?.().catch(() => {});
+  fullscreenButton.hidden = false;
+  void enterFullscreen();
 }
 function leaveGuest() {
   document.body.classList.remove("guest-active");
   exitGuest.hidden = true;
   stopGuest.hidden = true;
+  fullscreenButton.hidden = true;
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 }
 async function boot() {
@@ -101,12 +120,14 @@ function stop() {
 startButton.addEventListener("click", boot);
 stopButton.addEventListener("click", stop);
 exitGuest.addEventListener("click", leaveGuest);
+fullscreenButton.addEventListener("click", () => { void enterFullscreen(); });
 stopGuest.addEventListener("click", stop);
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement && vm) {
     document.body.classList.remove("guest-active");
     exitGuest.hidden = true;
     stopGuest.hidden = true;
+    fullscreenButton.hidden = true;
   }
 });
 window.addEventListener("pagehide", () => { try { vm?.destroy(); } catch {} });
