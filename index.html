@@ -75,6 +75,17 @@
         </article>
       </section>
 
+      <section class="panel diagnostics-panel" aria-labelledby="diagnostics-title">
+        <div class="panel-head"><div><div class="eyebrow">03 / COMPATIBILITY</div><h3 id="diagnostics-title">Browser readiness</h3></div><button class="view-button" id="refresh-checks" type="button">Recheck</button></div>
+        <p class="diagnostics-intro">Check the browser features Tiny86 uses before starting a machine. Linux needs WebAssembly JSPI; Classic Mac OS does not.</p>
+        <div class="diagnostics-grid" id="diagnostics" aria-live="polite">
+          <div class="diagnostic-item"><span class="diagnostic-mark pending">…</span><span><b>WebAssembly</b><small>Checking support…</small></span></div>
+          <div class="diagnostic-item"><span class="diagnostic-mark pending">…</span><span><b>JSPI</b><small>Checking Linux compatibility…</small></span></div>
+          <div class="diagnostic-item"><span class="diagnostic-mark pending">…</span><span><b>Secure context</b><small>Checking page security…</small></span></div>
+          <div class="diagnostic-item"><span class="diagnostic-mark pending">…</span><span><b>Fullscreen API</b><small>Checking immersive view…</small></span></div>
+        </div>
+      </section>
+
       <section class="notice-row">
         <div class="notice-icon">i</div>
         <div><b>About this build</b><p>Linux uses Unkernel (ARM64 guest, not x86-64). Classic Mac OS 7.1 uses the Infinite Mac emulator embedded in this page. The Mac emulator runs in your browser; its emulator files and system image are served by Infinite Mac.</p></div>

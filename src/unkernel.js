@@ -33,6 +33,30 @@ updatePlatform();
 function compatible() {
   return typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function";
 }
+function renderDiagnostics() {
+  const root = $("diagnostics");
+  if (!root) return;
+  const wasm = typeof WebAssembly === "object";
+  const jspi = wasm && typeof WebAssembly.Suspending === "function";
+  const secure = window.isSecureContext === true;
+  const fullscreen = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const checks = [
+    ["WebAssembly", wasm, wasm ? "Available" : "Not available in this browser"],
+    ["JSPI", jspi, jspi ? "Available · Linux can start" : "Required for Linux · try a newer browser"],
+    ["Secure context", secure, secure ? "Secure page context" : "Page is not a secure context"],
+    ["Fullscreen API", fullscreen, fullscreen ? "Immersive view supported" : "Unavailable · guest stays in page"]
+  ];
+  root.replaceChildren(...checks.map(([name, ok, detail]) => {
+    const item = document.createElement("div"); item.className = "diagnostic-item";
+    const mark = document.createElement("span"); mark.className = `diagnostic-mark ${ok ? "good" : "bad"}`; mark.textContent = ok ? "✓" : "!";
+    const copy = document.createElement("span");
+    const title = document.createElement("b"); title.textContent = name;
+    const description = document.createElement("small"); description.textContent = detail;
+    copy.append(title, description); item.append(mark, copy); return item;
+  }));
+}
+$("refresh-checks")?.addEventListener("click", renderDiagnostics);
+renderDiagnostics();
 async function enterFullscreen() {
   const target = document.documentElement;
   try {
@@ -69,8 +93,12 @@ async function boot() {
   if (platform.value === "mac") return bootClassicMac();
   showGuest();
   if (!compatible()) {
-    notify("This browser does not support the WebAssembly JSPI feature Unkernel needs.");
+    leaveGuest();
+    emptyState.style.display = "flex";
+    emptyState.innerHTML = '<div class="empty-symbol">!</div><h4>Browser feature missing.</h4><p>Linux needs WebAssembly JSPI. Update your browser or try a supported desktop browser.</p><span class="empty-hint">JSPI NOT AVAILABLE</span>';
     status("off", "Unsupported browser");
+    caption.textContent = "Linux requires WebAssembly JSPI";
+    notify("This browser does not support the WebAssembly JSPI feature Unkernel needs.");
     return;
   }
   starting = true;

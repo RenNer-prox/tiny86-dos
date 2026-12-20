@@ -1,26 +1,40 @@
-# Tiny86 Linux Workspace
+# Tiny86
 
-A browser-local Linux desktop interface powered by [Unkernel](https://github.com/pithings/unkernel).
+Tiny86 is a browser-based retro-computing workspace. It brings two separate experiences into one responsive interface:
 
-## Run
+- **Linux · Unkernel** — boots a real Linux kernel and ARM64 guest userspace through WebAssembly in the browser. Choose Arch Linux ARM, Debian, or Alpine Linux and request a guest-memory limit.
+- **Classic Mac OS 7.1** — embeds the Infinite Mac Quadra 650 emulator running System 7.1.
 
-Open the GitHub Pages site in a browser that supports WebAssembly JSPI. Choose Arch Linux ARM, Debian, or Alpine, set guest memory, and boot.
+The interface is styled with a dark, Plasma-inspired desktop aesthetic and includes an immersive guest view, landscape/mobile layout, and browser capability checks.
 
-## Important architecture note
+## Try it
 
-Unkernel runs a real Linux kernel compiled to WebAssembly. Its supported Linux user programs are **AArch64 / ARM64**, executed by its linked CPU emulator. This project is therefore not an x86-64 PC emulator and does not boot x86-64 Arch Linux or CachyOS.
+Open the [Tiny86 live site](https://renner-prox.github.io/tiny86-dos/). Choose an operating system and press **Boot**. For Linux, the browser must support WebAssembly JSPI. The readiness panel in the app checks the features it can detect.
 
-## Runtime notes
+## Important architecture notes
 
-- The machine runs in the visitor's browser; there is no remote desktop server.
-- The current UI uses Unkernel's official embedded-machine API.
-- Embedded sessions are temporary and reset when the page is reloaded.
-- The interface requests one virtual CPU. Additional CPUs require cross-origin isolation headers.
-- Guest memory is a requested allocation and remains subject to browser/device limits.
-- Supported browsers need WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+ according to Unkernel's docs).
+- The Unkernel guest is **ARM64**, not x86-64. Tiny86 does not currently boot a native x86-64 Linux guest.
+- The memory slider is a requested guest-memory limit, not a promise that the browser or device can allocate it.
+- Linux runs locally in the browser tab; it is not a remote desktop session. Browser and device resource limits still apply.
+- Classic Mac OS is supplied by the embedded Infinite Mac service. It is a separate emulator, not part of Unkernel.
+- Fullscreen depends on browser support and user-gesture rules. On mobile browsers that do not expose the standard fullscreen API, the guest remains expanded within the page.
+- The current embedded Linux disk is session-based; do not assume files persist after stopping or reloading.
 
-## Sources
+## Browser compatibility
 
-- https://unkernel.alsopss.com/docs/
-- https://unkernel.alsopss.com/developers/
-- https://github.com/pithings/unkernel
+Unkernel requires WebAssembly JSPI. Browser support changes over time, so use the in-app **Browser readiness** panel rather than relying only on a browser-name/version guess. The Mac emulator does not require JSPI.
+
+## Credits
+
+- [Unkernel](https://github.com/pithings/unkernel) and its [documentation](https://unkernel.alsopss.com/docs/)
+- [Infinite Mac](https://infinitemac.org/) for the Classic Mac OS emulator experience
+
+## Development
+
+This is a static site. The main files are:
+
+- `index.html` — interface and OS selector
+- `style.css` — responsive styling and immersive view
+- `src/unkernel.js` — boot, stop, fullscreen, and browser diagnostics
+
+No build step is required for the frontend. The Linux runtime SDK is loaded from Unkernel when Linux is started.
