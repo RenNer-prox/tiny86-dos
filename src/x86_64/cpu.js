@@ -1,6 +1,7 @@
 // Tiny86: original x86-64 execution core. Deliberately limited; not a full PC emulator.
 export const REG64 = Object.freeze(["rax","rcx","rdx","rbx","rsp","rbp","rsi","rdi","r8","r9","r10","r11","r12","r13","r14","r15"]);
-const MASK64=(1n<<64n)-1n, SIGN64=1n<<63n, CF=1n, ZF=1n<<6n, SF=1n<<7n, OF=1n<<11n;
+export const FLAGS = Object.freeze({CF:1n,ZF:1n<<6n,SF:1n<<7n,OF:1n<<11n});
+const MASK64=(1n<<64n)-1n, SIGN64=1n<<63n, {CF,ZF,SF,OF}=FLAGS;
 export class X64CPU {
   constructor({memorySize=1024*1024}={}) {
     if(!Number.isInteger(memorySize)||memorySize<4096) throw new RangeError("memorySize must be an integer of at least 4096 bytes");
@@ -38,7 +39,6 @@ export class X64CPU {
     if(this.halted)return {halted:true,rip:this.rip};
     const start=this.rip;let rex=0,op=this.fetch8();if(op>=0x40&&op<=0x4f){rex=op;op=this.fetch8();}
     const w=!!(rex&8),b=(rex&1)?8:0;
-    if(!w&&![0x90,0xeb,0xf4,0xcc].includes(op))throw new Error("only 64-bit operand-size instructions are currently supported");
     if(op===0x90){}
     else if(op>=0xb8&&op<=0xbf&&w)this.r[REG64[(op-0xb8)+b]]=this.fetchUnsigned(8);
     else if(op===0x05&&w)this.r.rax=this.add64(this.r.rax,this.fetchSigned(4));
@@ -53,7 +53,7 @@ export class X64CPU {
     }else if(op===0xc7&&w){
       const m=this.fetch8();if(((m>>3)&7)!==0||(m>>6)!==3)throw new Error("C7 currently supports register-direct MOV only");
       this.r[REG64[(m&7)+b]]=this.fetchSigned(4)&MASK64;
-    }else if(op===0xeb)this.rip=(this.rip+this.fetchSigned(1))&MASK64;
+    }else if(op===0xeb){const displacement=this.fetchSigned(1);this.rip=(this.rip+displacement)&MASK64;}
     else if(op===0xf4)this.halted=true;
     else if(op===0xcc)throw new Error(`INT3 breakpoint at 0x${start.toString(16)}`);
     else throw new Error(`unsupported instruction 0x${op.toString(16)} at 0x${start.toString(16)} (REX=0x${rex.toString(16)})`);
