@@ -1,0 +1,87 @@
+const $ = (id) => document.getElementById(id);
+const distro = $("distro"), memory = $("memory"), memoryValue = $("memory-value");
+const startButton = $("start"), stopButton = $("stop"), machineBox = $("machine-box");
+const emptyState = $("empty-state"), statusText = $("status-text"), statusDot = $("status-dot");
+const chip = $("machine-chip"), caption = $("machine-caption"), toast = $("toast");
+let vm = null, starting = false, toastTimer;
+const encoder = new TextEncoder();
+function notify(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+}
+function status(state, label) {
+  statusText.textContent = label;
+  statusDot.style.background = state === "live" ? "var(--lime)" : state === "busy" ? "#e4b45c" : "#697587";
+  statusDot.style.boxShadow = state === "live" ? "0 0 12px #c5f36688" : "none";
+  chip.textContent = state === "live" ? "RUNNING" : state === "busy" ? "STARTING" : "OFFLINE";
+  chip.classList.toggle("live", state === "live");
+}
+memory.addEventListener("input", () => memoryValue.textContent = Number(memory.value).toLocaleString() + " MiB");
+function compatible() {
+  return typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function";
+}
+async function boot() {
+  if (starting || vm) return;
+  if (!compatible()) {
+    notify("This browser does not support the WebAssembly JSPI feature Unkernel needs.");
+    status("off", "Unsupported browser");
+    return;
+  }
+  starting = true;
+  startButton.disabled = true;
+  distro.disabled = true;
+  memory.disabled = true;
+  status("busy", "Starting Linux…");
+  caption.textContent = "Downloading kernel and starting guest…";
+  emptyState.innerHTML = '<div class="empty-symbol">◌</div><h4>Starting your machine…</h4><p>The Linux guest is booting in this browser tab.</p><span class="empty-hint">FIRST BOOT MAY TAKE LONGER</span>';
+  try {
+    const { embed } = await import("https://unkernel.alsopss.com/sdk/v1/embed.mjs");
+    vm = await embed(machineBox, {
+      distro: distro.value,
+      desktop: true,
+      mem: Number(memory.value),
+      cpus: 1,
+      display: true,
+      sound: true,
+      net: true,
+      timeoutMs: 300000
+    });
+    machineBox.classList.add("active");
+    emptyState.style.display = "none";
+    status("live", "Linux running");
+    caption.textContent = (distro.options[distro.selectedIndex].text) + " · " + vm.info.memoryMiB + " MiB guest memory";
+    notify("Linux desktop is ready.");
+    stopButton.disabled = false;
+  } catch (error) {
+    vm = null;
+    machineBox.classList.remove("active");
+    emptyState.style.display = "flex";
+    emptyState.innerHTML = '<div class="empty-symbol">!</div><h4>Machine could not start.</h4><p>Check browser compatibility and reload to try again.</p><span class="empty-hint">BOOT FAILED</span>';
+    status("off", "Boot failed");
+    caption.textContent = "No active guest";
+    notify(error?.message || "Unkernel failed to start.");
+  } finally {
+    starting = false;
+    startButton.disabled = false;
+    distro.disabled = false;
+    memory.disabled = false;
+  }
+}
+function stop() {
+  if (!vm) return;
+  try { vm.destroy(); } catch (error) { console.error(error); }
+  vm = null;
+  machineBox.classList.remove("active");
+  machineBox.replaceChildren();
+  emptyState.style.display = "flex";
+  emptyState.innerHTML = '<div class="empty-symbol">⌁</div><h4>Your machine is waiting.</h4><p>Choose a distribution, set memory, then boot Linux.</p><span class="empty-hint">THE GUEST DESKTOP WILL APPEAR HERE</span>';
+  status("off", "Not running");
+  caption.textContent = "No active guest";
+  stopButton.disabled = true;
+  notify("Machine stopped.");
+}
+startButton.addEventListener("click", boot);
+stopButton.addEventListener("click", stop);
+window.addEventListener("pagehide", () => { try { vm?.destroy(); } catch {} });

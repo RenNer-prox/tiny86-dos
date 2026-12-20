@@ -3,39 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101318">
-  <title>Tiny86 DOS</title>
+  <meta name="theme-color" content="#090b10">
+  <title>Tiny86 — Linux workspace</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<main class="app">
-  <header>
-    <div>
-      <p class="eyebrow">BROWSER-BASED 16-BIT MACHINE</p>
-      <h1>Tiny86 <span>DOS</span></h1>
-      <p class="sub">An original, source-built 8086 interpreter. No QEMU. No emulator engine.</p>
-    </div>
-    <button id="reset" class="secondary">Reboot</button>
-  </header>
-  <section class="machine">
-    <div class="screenbar"><span><i></i> MACHINE CONSOLE</span><span id="machine-state">BOOTING</span></div>
-    <div id="screen" class="screen" role="log" aria-live="polite"></div>
-    <form id="command-form">
-      <label for="command">C:\&gt;</label>
-      <input id="command" autocomplete="off" spellcheck="false" placeholder="Type HELP and press Enter">
-      <button type="submit">Run</button>
-    </form>
-  </section>
-  <section class="panels">
-    <article><h2>CPU registers</h2><div id="registers" class="registers"></div></article>
-    <article><h2>Machine memory</h2><div class="stats">
-      <div><b id="ram-total">1 MiB</b><span>Addressable RAM</span></div>
-      <div><b id="ram-used">0 B</b><span>Program bytes loaded</span></div>
-      <div><b>16-bit</b><span>Real-mode subset</span></div>
-    </div><p class="note">This is a deliberately scoped 8086-compatible instruction subset, not a complete IBM PC or full MS-DOS implementation.</p></article>
-  </section>
-  <footer>Runs locally in your browser · Files stay in this browser · Open source</footer>
-</main>
-<script type="module" src="./src/main.js?v=460b169"></script>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#" aria-label="Tiny86 home"><span class="brand-mark">T</span><span>TINY<span class="muted">86</span></span></a>
+      <div class="rail-label">WORKSPACE</div>
+      <button class="nav active" type="button"><span class="nav-icon">▦</span> Machine</button>
+      <a class="nav" href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer"><span class="nav-icon">⌘</span> Engine source <span class="external">↗</span></a>
+      <div class="rail-bottom"><span class="online-dot"></span><span>Runs on your device</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">LOCAL COMPUTE / BROWSER</div><h1>Linux workspace</h1></div>
+        <div class="top-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Not running</span></div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="tag"><span class="pulse"></span> WEBASSEMBLY POWERED</div>
+          <h2>A real Linux<br><em>machine in your tab.</em></h2>
+          <p>Boot a Linux desktop powered by the Unkernel engine. Your guest runs locally inside your browser—no remote desktop or cloud machine.</p>
+          <div class="hero-meta"><span>REAL LINUX KERNEL</span><i></i><span>IN-BROWSER</span><i></i><span>OPEN SOURCE</span></div>
+        </div>
+        <div class="orb" aria-hidden="true"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core"><span>λ</span></div><b class="orb-label">WASM / LINUX</b></div>
+      </section>
+
+      <section class="control-grid">
+        <article class="panel setup">
+          <div class="panel-head"><div><div class="eyebrow">01 / CONFIGURATION</div><h3>Machine setup</h3></div><span class="step">READY WHEN YOU ARE</span></div>
+          <label class="field-label" for="distro">Linux distribution</label>
+          <select id="distro">
+            <option value="arch">Arch Linux ARM</option>
+            <option value="debian">Debian</option>
+            <option value="alpine">Alpine Linux</option>
+          </select>
+          <div class="field-row"><div><label class="field-label" for="memory">Guest memory</label><div class="field-hint">Allocated to the Linux guest</div></div><strong id="memory-value">2048 MiB</strong></div>
+          <input id="memory" type="range" min="512" max="4096" step="256" value="2048">
+          <div class="range-labels"><span>512 MiB</span><span>4 GiB</span></div>
+          <div class="resource-row">
+            <div class="resource-icon">CPU</div><div><b>1 virtual CPU</b><small>Browser isolation support determines available cores.</small></div><span class="fixed-chip">AUTO</span>
+          </div>
+          <div class="resource-row">
+            <div class="resource-icon">SSD</div><div><b>Guest disk</b><small>Session-based in this embedded mode.</small></div><span class="fixed-chip">LOCAL</span>
+          </div>
+          <button id="start" class="start-button"><span>▶</span> Boot Linux <b>↗</b></button>
+          <button id="stop" class="stop-button" disabled>Stop machine</button>
+          <p class="fineprint">Memory is a requested guest limit, not a guarantee. Actual limits depend on your browser and device.</p>
+        </article>
+
+        <article class="panel machine-panel">
+          <div class="panel-head"><div><div class="eyebrow">02 / MACHINE DISPLAY</div><h3>Desktop</h3></div><span class="live-chip" id="machine-chip">OFFLINE</span></div>
+          <div class="machine-frame" id="machine-frame">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-symbol">⌁</div>
+              <h4>Your machine is waiting.</h4>
+              <p>Choose a distribution, set memory, then boot Linux.</p>
+              <span class="empty-hint">THE GUEST DESKTOP WILL APPEAR HERE</span>
+            </div>
+            <div id="machine-box" class="machine-box"></div>
+          </div>
+          <div class="machine-footer"><span id="machine-caption">No active guest</span><span>INPUT & DISPLAY INTEGRATED</span></div>
+        </article>
+      </section>
+
+      <section class="notice-row">
+        <div class="notice-icon">i</div>
+        <div><b>About this build</b><p>Unkernel runs a real Linux kernel compiled to WebAssembly, but its supported Linux programs are ARM64. This is not an x86-64 PC emulator. The embedded session is temporary and resets when the page is reloaded.</p></div>
+        <a href="https://unkernel.alsopss.com/docs/" target="_blank" rel="noreferrer">Read docs ↗</a>
+      </section>
+      <footer><span>TINY86 <span class="muted">/</span> LINUX WORKSPACE</span><span>BUILT WITH <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">UNKERNEL</a></span></footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/unkernel.js"></script>
 </body>
 </html>
