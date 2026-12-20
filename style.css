@@ -57,3 +57,40 @@ body{background:radial-gradient(ellipse at 72% -15%,rgba(112,91,210,.24) 0,trans
 #linux-options[hidden]{display:none!important}
 .machine-box iframe{position:absolute;inset:0;width:100%;height:100%;min-height:100%;border:0;background:#000}
 .guest-active .machine-box iframe{width:100%!important;height:100%!important;min-height:100%!important}
+
+
+/* Landscape support: use the full horizontal viewport on phones and tablets. */
+@media screen and (orientation:landscape) and (max-height:700px){
+  .shell{min-height:100svh}
+  .main{padding:18px 22px 14px}
+  .hero{min-height:0;padding:18px 0 22px}
+  .hero-copy h2{font-size:clamp(25px,4vw,42px);margin:10px 0}
+  .hero-copy p{max-width:560px}
+  .orb{width:145px;height:145px;transform:scale(.72);margin:-12px 12px -12px 0}
+  .control-grid{grid-template-columns:minmax(230px,.72fr) minmax(0,1.6fr);align-items:stretch;gap:14px}
+  .panel{padding:15px}
+  .machine-panel{min-width:0}
+  .machine-frame{min-height:clamp(220px,52vh,440px)}
+  .machine-box iframe{min-height:100%;height:100%}
+  .notice-row{margin-top:12px}
+}
+@media screen and (orientation:landscape) and (max-height:500px){
+  .rail{padding-top:10px;padding-bottom:10px}
+  .main{padding:10px 16px}
+  .topbar{padding-bottom:8px}
+  .topbar h1{font-size:16px}
+  .hero{display:none}
+  .control-grid{margin-top:8px;grid-template-columns:minmax(205px,.62fr) minmax(0,1.8fr)}
+  .panel-head{margin-bottom:8px!important}
+  .machine-frame{min-height:calc(100svh - 150px)}
+  .notice-row,footer{display:none}
+}
+@media screen and (orientation:landscape){
+  .guest-active .machine-panel{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important}
+  .guest-active .machine-frame{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important}
+  .guest-active .machine-box.active{width:100%!important;height:100%!important;min-height:0!important}
+  .guest-active .machine-box.active iframe,.guest-active .machine-box.active canvas{width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;object-fit:contain}
+}
+@supports(padding:max(0px)){
+  .guest-active .machine-panel{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+}
