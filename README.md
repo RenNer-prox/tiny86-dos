@@ -1,32 +1,21 @@
-# Tiny86 DOS
+# Tiny86
 
-A small, original 16-bit real-mode CPU interpreter and DOS-style command environment that runs in a browser.
+A browser-based x86 learning/emulation project. The existing DOS demo and the new CPU work are separate.
 
-## Run it
+## x86-64 engine (early)
 
-Open the GitHub Pages site, or run a local static server in this folder:
+The original JavaScript core is in `src/x86_64/cpu.js`. It currently supports a small, explicit instruction subset:
 
-```sh
-python3 -m http.server 8000
-```
+- `REX.W MOV r64, imm64`
+- `REX.W ADD RAX, imm32`
+- `REX.W ADD r/m64, imm32` (register-direct form)
+- `REX.W XOR` (register-direct form)
+- `NOP`, `JMP rel8`, `HLT`
 
-Then visit `http://localhost:8000`.
-
-Run tests with:
+Run its tests with:
 
 ```sh
 npm test
 ```
 
-## What is implemented
-
-- 1 MiB addressable memory with byte and little-endian word access.
-- 16-bit general, segment, instruction-pointer and flags registers.
-- A deliberately limited instruction set: immediate register moves, byte moves to registers, register increment/decrement, NOP, register operations, short jump, RET, INT and HLT.
-- DOS interrupt subset: INT 20h, and INT 21h functions 02h, 09h and 4Ch.
-- Browser command shell with HELP, VER, DIR, TYPE, WRITE, DEL, ECHO, CLS, MEM, DATE, TIME and REBOOT.
-- Browser-local virtual files.
-
-## Scope
-
-This is an educational emulator project, not a complete 8086, IBM PC hardware emulator, or Microsoft MS-DOS clone. It does not boot arbitrary disk images or run arbitrary DOS programs. Unsupported CPU instructions and interrupts report an error instead of silently pretending to work. No QEMU, DOSBox, or prebuilt emulator engine is used.
+This is **not yet a complete x86-64 CPU or a bootable PC**. It does not currently implement memory operands, paging, privilege levels, exceptions/interrupts, firmware, PCI, storage, or a Linux boot path. The DOS interface is not Arch Linux. Those components must be implemented and tested before an official Arch ISO can boot locally in the browser.
