@@ -46,3 +46,5 @@ body{background:radial-gradient(ellipse at 72% -15%,rgba(112,91,210,.24) 0,trans
 .guest-active .view-button:hover{border-color:#b4a4ff;color:#cfc4ff}
 .guest-active .stop-view{color:#ffb5c4;border-color:#714b62}
 @media(prefers-reduced-motion:no-preference){.panel,.nav,.start-button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}}
+
+.unfullscreen-note{display:none;color:#c9c0ff;font-size:11px;font-weight:650;letter-spacing:.01em;margin-right:8px}.guest-active .unfullscreen-note{display:inline-flex;align-items:center}@media(max-width:560px){.unfullscreen-note{font-size:9px;max-width:145px;line-height:1.2}}
