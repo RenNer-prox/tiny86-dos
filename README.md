@@ -1,18 +1,11 @@
 # Tiny86
 
-An original browser-based x86 learning/emulation project. The DOS demo and the x86-64 engine are separate.
+Original browser-based x86 learning/emulation project. The DOS demo and x86-64 engine are separate.
 
 ## x86-64 engine (early)
+Hand-written JavaScript core: `src/x86_64/cpu.js`.
+Current subset: 64-bit immediate MOV; register/RAM MOV and XOR; ADD immediate to RAX or r/m64; register-direct C7 MOV; ModRM/SIB addressing with base, index, scale, and displacements; NOP, short jump, HLT.
 
-The hand-written JavaScript core is in `src/x86_64/cpu.js`. It currently implements a small subset:
-- REX.W `MOV r64, imm64`
-- REX.W `MOV r/m64, r64` and `MOV r64, r/m64`
-- REX.W `XOR` register/memory forms
-- REX.W `ADD RAX, imm32` and register/memory `ADD r/m64, imm32`
-- register-direct `MOV r64, imm32` via C7
-- 64-bit register addressing, SIB, and 8/32-bit displacements
-- `NOP`, `JMP rel8`, `HLT`
+Run tests: `npm test`.
 
-Run tests with `npm test`.
-
-**Not bootable yet:** no paging/MMU, privilege rings, descriptor tables, exceptions/interrupt controllers, firmware, PCI, storage controller, display hardware, or Linux boot path. It is not yet a complete x86-64 CPU or PC emulator, and the DOS screen is not Arch Linux. These systems must be built and tested before a real Arch ISO can boot locally in the browser.
+**Not bootable yet.** Missing: paging/MMU, privilege levels, descriptor tables, exceptions and interrupts, firmware, PCI, storage/display devices, and Linux boot support. This is not a complete x86-64 CPU or PC emulator. Arch Linux cannot boot until those systems are implemented and tested.
