@@ -48,3 +48,7 @@ body{background:radial-gradient(ellipse at 72% -15%,rgba(112,91,210,.24) 0,trans
 @media(prefers-reduced-motion:no-preference){.panel,.nav,.start-button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}}
 
 .unfullscreen-note{display:none;color:#c9c0ff;font-size:11px;font-weight:650;letter-spacing:.01em;margin-right:8px}.guest-active .unfullscreen-note{display:inline-flex;align-items:center}@media(max-width:560px){.unfullscreen-note{font-size:9px;max-width:145px;line-height:1.2}}
+
+/* Immersive guest: no in-page toolbar; Linux uses the entire viewport. */
+.guest-active .machine-panel>.panel-head{display:none!important}
+.guest-active .machine-frame{inset:0!important;height:100%!important}
