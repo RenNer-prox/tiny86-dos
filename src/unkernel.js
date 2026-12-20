@@ -3,6 +3,7 @@ const distro = $("distro"), memory = $("memory"), memoryValue = $("memory-value"
 const startButton = $("start"), stopButton = $("stop"), machineBox = $("machine-box");
 const emptyState = $("empty-state"), statusText = $("status-text"), statusDot = $("status-dot");
 const chip = $("machine-chip"), caption = $("machine-caption"), toast = $("toast");
+const machinePanel = document.querySelector(".machine-panel"), exitGuest = $("exit-guest"), stopGuest = $("stop-guest");
 let vm = null, starting = false, toastTimer;
 const encoder = new TextEncoder();
 function notify(message) {
@@ -22,8 +23,21 @@ memory.addEventListener("input", () => memoryValue.textContent = Number(memory.v
 function compatible() {
   return typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function";
 }
+function showGuest() {
+  document.body.classList.add("guest-active");
+  exitGuest.hidden = false;
+  stopGuest.hidden = false;
+  machinePanel?.requestFullscreen?.().catch(() => {});
+}
+function leaveGuest() {
+  document.body.classList.remove("guest-active");
+  exitGuest.hidden = true;
+  stopGuest.hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
 async function boot() {
   if (starting || vm) return;
+  showGuest();
   if (!compatible()) {
     notify("This browser does not support the WebAssembly JSPI feature Unkernel needs.");
     status("off", "Unsupported browser");
@@ -57,6 +71,7 @@ async function boot() {
   } catch (error) {
     vm = null;
     machineBox.classList.remove("active");
+    leaveGuest();
     emptyState.style.display = "flex";
     emptyState.innerHTML = '<div class="empty-symbol">!</div><h4>Machine could not start.</h4><p>Check browser compatibility and reload to try again.</p><span class="empty-hint">BOOT FAILED</span>';
     status("off", "Boot failed");
@@ -73,6 +88,7 @@ function stop() {
   if (!vm) return;
   try { vm.destroy(); } catch (error) { console.error(error); }
   vm = null;
+  leaveGuest();
   machineBox.classList.remove("active");
   machineBox.replaceChildren();
   emptyState.style.display = "flex";
@@ -84,4 +100,13 @@ function stop() {
 }
 startButton.addEventListener("click", boot);
 stopButton.addEventListener("click", stop);
+exitGuest.addEventListener("click", leaveGuest);
+stopGuest.addEventListener("click", stop);
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && vm) {
+    document.body.classList.remove("guest-active");
+    exitGuest.hidden = true;
+    stopGuest.hidden = true;
+  }
+});
 window.addEventListener("pagehide", () => { try { vm?.destroy(); } catch {} });
