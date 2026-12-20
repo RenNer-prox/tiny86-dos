@@ -12,11 +12,11 @@
 .guest-active .machine-panel>.panel-head{position:absolute;z-index:4;top:0;left:0;right:0;height:54px;margin:0;padding:0 16px;background:linear-gradient(180deg,rgba(5,9,12,.96),rgba(5,9,12,.68));border-bottom:1px solid #ffffff12;backdrop-filter:blur(14px)}
 .guest-active .machine-panel>.panel-head h3{font-size:13px;margin:0;color:#dce8e7}
 .guest-active .machine-panel>.panel-head .eyebrow{display:none}
-.guest-active .machine-frame{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;background:#05090c;overflow:hidden}
+.guest-active .machine-frame{position:absolute;inset:54px 0 0;width:100%;height:calc(100% - 54px);min-height:0;border:0;border-radius:0;background:#05090c;overflow:hidden}
 .guest-active .machine-box.active{position:absolute;inset:0;width:100%;height:100%;min-height:0}
 .guest-active .machine-box.active iframe,.guest-active .machine-box.active canvas{display:block;width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;border:0!important;border-radius:0!important}
 .guest-active .live-chip{font-size:9px}
-@media(max-width:560px){.guest-active .machine-panel>.panel-head{height:48px;padding:0 10px}.view-button{padding:7px 9px;font-size:10px}}
+@media(max-width:560px){.guest-active .machine-panel>.panel-head{height:48px;padding:0 10px}.guest-active .machine-frame{inset:48px 0 0;height:calc(100% - 48px)}.view-button{padding:7px 9px;font-size:10px}}
 
 /* CachyOS / KDE Plasma inspired visual refresh */
 :root{--bg:#11111b;--panel:#1b1b29;--panel2:#161622;--line:#303044;--muted:#a0a0b8;--text:#eff0fa;--lime:#9b8cff;--cyan:#70bfff}
