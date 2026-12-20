@@ -9,7 +9,7 @@
 .guest-active .main{width:100%;max-width:none;margin:0;padding:0}
 .guest-active .control-grid{display:block;margin:0}
 .guest-active .machine-panel{position:fixed;inset:0;z-index:10000;display:block;width:100vw;height:100dvh;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#05090c;box-shadow:none}
-.guest-active .machine-panel>.panel-head{position:absolute;z-index:4;top:0;left:0;right:0;height:54px;margin:0;padding:0 16px;background:linear-gradient(180deg,rgba(5,9,12,.96),rgba(5,9,12,.68));border-bottom:1px solid #ffffff12;backdrop-filter:blur(14px)}
+.guest-active .machine-panel>.panel-head{position:relative;z-index:4;height:54px;width:100%;margin:0;padding:0 16px;background:linear-gradient(180deg,rgba(5,9,12,.96),rgba(5,9,12,.68));border-bottom:1px solid #ffffff12;backdrop-filter:blur(14px)}
 .guest-active .machine-panel>.panel-head h3{font-size:13px;margin:0;color:#dce8e7}
 .guest-active .machine-panel>.panel-head .eyebrow{display:none}
 .guest-active .machine-frame{position:absolute;inset:54px 0 0;width:100%;height:calc(100% - 54px);min-height:0;border:0;border-radius:0;background:#05090c;overflow:hidden}
