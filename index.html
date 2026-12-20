@@ -19,15 +19,15 @@
 
     <main class="main">
       <header class="topbar">
-        <div><div class="eyebrow">LOCAL COMPUTE / BROWSER</div><h1>Linux workspace</h1></div>
+        <div><div class="eyebrow">LOCAL COMPUTE / BROWSER</div><h1>Retro computer workspace</h1></div>
         <div class="top-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Not running</span></div>
       </header>
 
       <section class="hero">
         <div class="hero-copy">
           <div class="tag"><span class="pulse"></span> WEBASSEMBLY POWERED</div>
-          <h2>A real Linux<br><em>machine in your tab.</em></h2>
-          <p>Boot a Linux desktop powered by the Unkernel engine. Your guest runs locally inside your browser—no remote desktop or cloud machine.</p>
+          <h2>Retro operating systems<br><em>inside your tab.</em></h2>
+          <p>Boot Linux with Unkernel or launch a classic Macintosh powered by an in-browser emulator. No remote desktop session is required.</p>
           <div class="hero-meta"><span>REAL LINUX KERNEL</span><i></i><span>IN-BROWSER</span><i></i><span>OPEN SOURCE</span></div>
         </div>
         <div class="orb" aria-hidden="true"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core"><span>λ</span></div><b class="orb-label">WASM / LINUX</b></div>
@@ -36,6 +36,9 @@
       <section class="control-grid">
         <article class="panel setup">
           <div class="panel-head"><div><div class="eyebrow">01 / CONFIGURATION</div><h3>Machine setup</h3></div><span class="step">READY WHEN YOU ARE</span></div>
+          <label class="field-label" for="platform">Operating system</label>
+          <select id="platform"><option value="linux">Linux · Unkernel</option><option value="mac">Classic Mac OS 7.1</option></select>
+          <div id="linux-options">
           <label class="field-label" for="distro">Linux distribution</label>
           <select id="distro">
             <option value="arch">Arch Linux ARM</option>
@@ -51,9 +54,10 @@
           <div class="resource-row">
             <div class="resource-icon">SSD</div><div><b>Guest disk</b><small>Session-based in this embedded mode.</small></div><span class="fixed-chip">LOCAL</span>
           </div>
+          </div>
           <button id="start" class="start-button"><span>▶</span> Boot Linux <b>↗</b></button>
           <button id="stop" class="stop-button" disabled>Stop machine</button>
-          <p class="fineprint">Memory is a requested guest limit, not a guarantee. Actual limits depend on your browser and device.</p>
+          <p class="fineprint" id="machine-hint">Linux memory is a requested guest limit, not a guarantee. Actual limits depend on your browser and device.</p>
         </article>
 
         <article class="panel machine-panel">
@@ -62,7 +66,7 @@
             <div class="empty-state" id="empty-state">
               <div class="empty-symbol">⌁</div>
               <h4>Your machine is waiting.</h4>
-              <p>Choose a distribution, set memory, then boot Linux.</p>
+              <p>Choose an operating system, then boot your machine.</p>
               <span class="empty-hint">THE GUEST DESKTOP WILL APPEAR HERE</span>
             </div>
             <div id="machine-box" class="machine-box"></div>
@@ -73,10 +77,10 @@
 
       <section class="notice-row">
         <div class="notice-icon">i</div>
-        <div><b>About this build</b><p>Unkernel runs a real Linux kernel compiled to WebAssembly, but its supported Linux programs are ARM64. This is not an x86-64 PC emulator. The embedded session is temporary and resets when the page is reloaded.</p></div>
+        <div><b>About this build</b><p>Linux uses Unkernel (ARM64 guest, not x86-64). Classic Mac OS 7.1 uses the Infinite Mac emulator embedded in this page. The Mac emulator runs in your browser; its emulator files and system image are served by Infinite Mac.</p></div>
         <a href="https://unkernel.alsopss.com/docs/" target="_blank" rel="noreferrer">Read docs ↗</a>
       </section>
-      <footer><span>TINY86 <span class="muted">/</span> LINUX WORKSPACE</span><span>BUILT WITH <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">UNKERNEL</a></span></footer>
+      <footer><span>TINY86 <span class="muted">/</span> RETRO WORKSPACE</span><span>BUILT WITH <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">UNKERNEL</a></span></footer>
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>

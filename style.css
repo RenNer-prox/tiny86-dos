@@ -52,3 +52,8 @@ body{background:radial-gradient(ellipse at 72% -15%,rgba(112,91,210,.24) 0,trans
 /* Immersive guest: no in-page toolbar; Linux uses the entire viewport. */
 .guest-active .machine-panel>.panel-head{display:none!important}
 .guest-active .machine-frame{inset:0!important;height:100%!important}
+
+/* Classic Mac OS option */
+#linux-options[hidden]{display:none!important}
+.machine-box iframe{position:absolute;inset:0;width:100%;height:100%;min-height:100%;border:0;background:#000}
+.guest-active .machine-box iframe{width:100%!important;height:100%!important;min-height:100%!important}

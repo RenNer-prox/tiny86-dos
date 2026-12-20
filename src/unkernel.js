@@ -1,10 +1,11 @@
 const $ = (id) => document.getElementById(id);
+const platform = $("platform"), linuxOptions = $("linux-options");
 const distro = $("distro"), memory = $("memory"), memoryValue = $("memory-value");
 const startButton = $("start"), stopButton = $("stop"), machineBox = $("machine-box");
 const emptyState = $("empty-state"), statusText = $("status-text"), statusDot = $("status-dot");
 const chip = $("machine-chip"), caption = $("machine-caption"), toast = $("toast");
 const machinePanel = document.querySelector(".machine-panel"), exitGuest = $("exit-guest"), stopGuest = $("stop-guest"), fullscreenButton = $("enter-fullscreen");
-let vm = null, starting = false, toastTimer;
+let vm = null, macFrame = null, starting = false, toastTimer;
 const encoder = new TextEncoder();
 function notify(message) {
   toast.textContent = message;
@@ -20,6 +21,15 @@ function status(state, label) {
   chip.classList.toggle("live", state === "live");
 }
 memory.addEventListener("input", () => memoryValue.textContent = Number(memory.value).toLocaleString() + " MiB");
+function updatePlatform() {
+  const isMac = platform.value === "mac";
+  linuxOptions.hidden = isMac;
+  document.body.classList.toggle("mac-mode", isMac);
+  $("machine-hint").textContent = isMac ? "Classic Mac OS 7.1 runs in the embedded Infinite Mac emulator." : "Linux memory is a requested guest limit, not a guarantee. Actual limits depend on your browser and device.";
+  startButton.innerHTML = isMac ? "▶ Boot Classic Mac OS <b>↗</b>" : "▶ Boot Linux <b>↗</b>";
+}
+platform.addEventListener("change", updatePlatform);
+updatePlatform();
 function compatible() {
   return typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function";
 }
@@ -55,7 +65,8 @@ function leaveGuest() {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 }
 async function boot() {
-  if (starting || vm) return;
+  if (starting || vm || macFrame) return;
+  if (platform.value === "mac") return bootClassicMac();
   showGuest();
   if (!compatible()) {
     notify("This browser does not support the WebAssembly JSPI feature Unkernel needs.");
@@ -103,7 +114,52 @@ async function boot() {
     memory.disabled = false;
   }
 }
+function bootClassicMac() {
+  if (starting || vm || macFrame) return;
+  starting = true;
+  startButton.disabled = true;
+  platform.disabled = true;
+  showGuest();
+  status("busy", "Starting classic Mac OS…");
+  caption.textContent = "Starting Quadra 650 / System 7.1…";
+  emptyState.style.display = "none";
+  machineBox.replaceChildren();
+  machineBox.classList.add("active");
+  macFrame = document.createElement("iframe");
+  macFrame.title = "Classic Macintosh running System 7.1";
+  macFrame.allow = "cross-origin-isolated; fullscreen; autoplay";
+  macFrame.referrerPolicy = "strict-origin-when-cross-origin";
+  macFrame.src = "https://www.infinitemac.org/embed?disk=System+7.1&infinite_hd=true&machine=Quadra+650";
+  macFrame.addEventListener("load", () => {
+    if (!macFrame) return;
+    status("live", "Classic Mac running");
+    caption.textContent = "Classic Mac OS 7.1 · Quadra 650 · Infinite Mac emulator";
+    stopButton.disabled = false;
+    starting = false;
+    startButton.disabled = false;
+    platform.disabled = false;
+    notify("Classic Mac OS is ready.");
+  }, { once: true });
+  machineBox.append(macFrame);
+}
+
 function stop() {
+  if (macFrame) {
+    macFrame.src = "about:blank";
+    macFrame.remove();
+    macFrame = null;
+    machineBox.classList.remove("active");
+    machineBox.replaceChildren();
+    emptyState.style.display = "flex";
+    emptyState.innerHTML = '<div class="empty-symbol">⌁</div><h4>Your machine is waiting.</h4><p>Choose an operating system, then boot your machine.</p><span class="empty-hint">THE GUEST DESKTOP WILL APPEAR HERE</span>';
+    leaveGuest();
+    status("off", "Not running");
+    caption.textContent = "No active guest";
+    stopButton.disabled = true;
+    starting = false;
+    notify("Classic Mac stopped.");
+    return;
+  }
   if (!vm) return;
   try { vm.destroy(); } catch (error) { console.error(error); }
   vm = null;
@@ -111,7 +167,7 @@ function stop() {
   machineBox.classList.remove("active");
   machineBox.replaceChildren();
   emptyState.style.display = "flex";
-  emptyState.innerHTML = '<div class="empty-symbol">⌁</div><h4>Your machine is waiting.</h4><p>Choose a distribution, set memory, then boot Linux.</p><span class="empty-hint">THE GUEST DESKTOP WILL APPEAR HERE</span>';
+  emptyState.innerHTML = '<div class="empty-symbol">⌁</div><h4>Your machine is waiting.</h4><p>Choose an operating system, then boot your machine.</p><span class="empty-hint">THE GUEST DESKTOP WILL APPEAR HERE</span>';
   status("off", "Not running");
   caption.textContent = "No active guest";
   stopButton.disabled = true;
@@ -123,11 +179,11 @@ exitGuest.addEventListener("click", leaveGuest);
 fullscreenButton.addEventListener("click", () => { void enterFullscreen(); });
 stopGuest.addEventListener("click", stop);
 document.addEventListener("fullscreenchange", () => {
-  if (!document.fullscreenElement && vm) {
+  if (!document.fullscreenElement && (vm || macFrame)) {
     document.body.classList.remove("guest-active");
     exitGuest.hidden = true;
     stopGuest.hidden = true;
     fullscreenButton.hidden = true;
   }
 });
-window.addEventListener("pagehide", () => { try { vm?.destroy(); } catch {} });
+window.addEventListener("pagehide", () => { try { vm?.destroy(); } catch {} if (macFrame) macFrame.src = "about:blank"; });
